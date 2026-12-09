@@ -23,7 +23,7 @@ DEADLINE_LENGTH = timedelta(minutes=15)
 async def async_setup_entry(
     hass: HomeAssistant, entry: VigiloConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
-    """Add a calendar for each child and a timetable for each school child, also later ones."""
+    """Add a calendar for each child and a timetable for each child with lessons, also later ones."""
     coordinator = entry.runtime_data
     known: set[str] = set()
 
@@ -41,10 +41,11 @@ async def async_setup_entry(
     known_timetables: set[str] = set()
 
     def _add_new_timetables() -> None:
+        # Only children with lessons: a kindergarten child can already have a school unit.
         new = [
             child_id
-            for child_id in timetable.data or {}
-            if child_id not in known_timetables and child_id in coordinator.data
+            for child_id, lessons in (timetable.data or {}).items()
+            if lessons and child_id not in known_timetables and child_id in coordinator.data
         ]
         known_timetables.update(new)
         async_add_entities(VigiloTimetableCalendar(timetable, coordinator, child_id) for child_id in new)

@@ -228,3 +228,26 @@ async def test_failed_fetch_retries_within_the_hour(
     await hass.async_block_till_done(wait_background_tasks=True)
     assert hass.states.get(TIMETABLE_A) is not None
     assert config_entry.runtime_data.timetable.update_interval == timedelta(days=7)
+
+
+async def test_no_lessons_yet_means_no_calendar(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    config_entry: MockConfigEntry,
+    mock_vigilo: Callable,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A school unit that answers 404 (a coming school) is no lessons, not an error.
+
+    The calendar shows up once there are lessons.
+    """
+    mock_vigilo(lessons_status=HTTPStatus.NOT_FOUND, lessons={"message": "Not found"})
+    await _setup(hass, freezer, config_entry)
+    assert hass.states.get(TIMETABLE_A) is None
+    assert config_entry.runtime_data.timetable.data == {CHILD_A: []}
+    assert "timetable could not be fetched" not in caplog.text
+
+    mock_vigilo()
+    await config_entry.runtime_data.timetable.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(TIMETABLE_A) is not None

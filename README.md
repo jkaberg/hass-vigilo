@@ -95,7 +95,7 @@ Times show in your Home Assistant time zone. Every event has a stable UID from V
 
 ### Timetable
 
-Every lesson from the school's timetable, titled with the subject and with the class in the description. It holds this week and the next two (more with a longer interval), as the school planned them: holiday weeks are empty. Teacher and room are left out, Vigilo had them empty. Kindergarten and after-school (SFO) have no timetable.
+Every lesson from the school's timetable, titled with the subject and with the class in the description. It holds this week and the next two (more with a longer interval), as the school planned them: holiday weeks are empty. Teacher and room are left out, Vigilo had them empty. Kindergarten and after-school (SFO) have no timetable. The calendar shows up once a child has lessons, so a kindergarten child already listed at their coming school gets one when school starts.
 
 The timetable comes from Vigilo's parent web portal, not the app's API, with the same login. If it can't be fetched the rest of the integration works as before, and the calendar keeps the last timetable it had.
 

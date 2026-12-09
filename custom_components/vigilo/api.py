@@ -379,13 +379,17 @@ class VigiloApi:
         """A school child's lessons in one ISO week (`2026-50`), from the web parent portal.
 
         The week as planned: holiday weeks come back empty. Kindergarten and after-school
-        units answer 404 or 502, so call this for school units only.
+        units answer 404 or 502, so call this for school units only. A school unit the child
+        is not taught at yet (a kindergarten child's coming school) answers 404: no lessons.
         """
-        data = await self._async_get(
-            f"api/students/{child_id}/lessons",
-            [("organizationalUnitId", organizational_unit_id), ("week", week)],
-            web=True,
+        path = f"api/students/{child_id}/lessons"
+        status, _content_type, data = await self._async_api_get(
+            path, [("organizationalUnitId", organizational_unit_id), ("week", week)], web=True
         )
+        if status == 404:
+            return []
+        if status != 200:
+            raise VigiloApiError(f"GET {path} answered HTTP {status}")
         if not isinstance(data, list):
             raise VigiloApiError("lessons is not a list")
         return [lesson for lesson in data if isinstance(lesson, dict)]
