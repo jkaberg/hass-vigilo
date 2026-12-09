@@ -1,0 +1,61 @@
+get_messages:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: vigilo
+    device_id:
+      selector:
+        device:
+          integration: vigilo
+          multiple: true
+    from_date:
+      selector:
+        date:
+    to_date:
+      selector:
+        date:
+    page_size:
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 50
+          mode: box
+    page_id:
+      selector:
+        number:
+          min: 1
+          mode: box
+    include_after_school_messages:
+      default: true
+      selector:
+        boolean:
+    messages_page_size:
+      default: 20
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box
+get_news:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: vigilo
+    device_id:
+      selector:
+        device:
+          integration: vigilo
+          multiple: true
+    last_date:
+      selector:
+        date:
+    min_page_size:
+      default: 10
+      selector:
+        number:
+          min: 1
+          max: 100
+          mode: box

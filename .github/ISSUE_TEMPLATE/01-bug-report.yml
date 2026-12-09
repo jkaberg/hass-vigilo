@@ -1,0 +1,77 @@
+name: Bug report
+description: File a bug report.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A failed login is usually an expired code: check [Setup](https://github.com/jkaberg/hass-vigilo#setup) first. Vigilo can also break this integration with an app update.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Also tell us what you expected Vigilo to do.
+      placeholder: "Example: A new message in the app fired no event."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Send a message in the Vigilo app ...
+        2. Wait for the next poll ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: input
+    id: home-assistant-version
+    attributes:
+      label: Home Assistant version
+      placeholder: 2026.x.x
+    validations:
+      required: true
+
+  - type: input
+    id: integration-version
+    attributes:
+      label: Integration version
+      placeholder: Version from HACS or manifest
+    validations:
+      required: true
+
+  - type: input
+    id: institution
+    attributes:
+      label: School or kindergarten
+      description: The kind of institution and the municipality. Shapes in Vigilo's data can differ between them.
+      placeholder: "Example: Kindergarten, Bergen"
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: |
+        **Download diagnostics** from the entry's ⋮ menu and paste it here. Redact names if you like.
+      render: json
+
+  - type: textarea
+    id: relevant-log-output
+    attributes:
+      label: Relevant log output
+      description: |
+        Please paste relevant **debug** logs. Redact names and anything else you would rather not share. The integration logs no tokens.
+        To enable debug logging, see [Debug logging](https://github.com/jkaberg/hass-vigilo#debug-logging).
+
+        ⚠️ Issues without valid debug logs will be automatically closed.
+      placeholder: |
+        2026-12-04 12:00:00.123 DEBUG (MainThread) [custom_components.vigilo] ...
+      render: shell
+    validations:
+      required: true

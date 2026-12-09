@@ -1,0 +1,18 @@
+{
+  "entity": {
+    "event": {
+      "message": {"default": "mdi:message-text"},
+      "news": {"default": "mdi:newspaper-variant"}
+    },
+    "sensor": {
+      "unread_messages": {"default": "mdi:email-alert"},
+      "unread_news": {"default": "mdi:bell-badge"},
+      "unread_absence_messages": {"default": "mdi:account-clock"},
+      "latest_message": {"default": "mdi:message-clock"}
+    }
+  },
+  "services": {
+    "get_messages": {"service": "mdi:message-text"},
+    "get_news": {"service": "mdi:newspaper-variant"}
+  }
+}

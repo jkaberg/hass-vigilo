@@ -1,0 +1,45 @@
+[
+  {
+    "id": "77777777-0000-4000-8000-000000000001",
+    "type": "post",
+    "title": "Juleverksted",
+    "text": "<p>Vi har <b>juleverksted</b> fredag.</p><ul><li>Ta med saks</li><li>Ta med lim</li></ul>",
+    "postedTime": "2026-12-08T10:00:00Z",
+    "postedBy": {"id": "dddddddd-0000-4000-8000-000000000001", "firstName": "Lærer", "lastName": "Oppdiktet", "profilePictureDto": null},
+    "isSeen": false,
+    "numberOfChildren": 20,
+    "editedBy": null,
+    "editedTime": null,
+    "attachments": [
+      {"id": "88888888-0000-4000-8000-000000000002", "name": "bilde2.jpg", "description": null, "mimeType": "image/jpeg", "sequence": 2, "url": "https://vigilofilestorageprod.blob.core.windows.net/files/88888888-0000-4000-8000-000000000002?se=2026-12-09T18%3A00%3A00Z&sig=fake", "resizedImages": {}},
+      {"id": "88888888-0000-4000-8000-000000000001", "name": "bilde1.jpg", "description": null, "mimeType": "image/jpeg", "sequence": 1, "url": "https://vigilofilestorageprod.blob.core.windows.net/files/88888888-0000-4000-8000-000000000001?se=2026-12-09T18%3A00%3A00Z&sig=fake", "resizedImages": {}}
+    ]
+  },
+  {
+    "id": "77777777-0000-4000-8000-000000000002",
+    "type": "pedagogicalPlan",
+    "title": "Månedsplan desember",
+    "text": null,
+    "postedTime": "2026-12-01T07:00:00Z",
+    "postedBy": {"id": "dddddddd-0000-4000-8000-000000000001", "firstName": "Lærer", "lastName": "Oppdiktet", "profilePictureDto": null},
+    "isSeen": true,
+    "startDate": "2026-12-01",
+    "endDate": "2026-12-31",
+    "attachments": [],
+    "activityCards": [
+      {"id": "99999999-0000-4000-8000-000000000001", "number": 1, "title": "Uke 51", "shortText": "Lekser", "description": "<p>Matte: side 40</p>", "attachments": [
+        {"id": "99999999-0000-4000-8000-000000000011", "name": "matte.pdf", "mimeType": "application/pdf", "url": "https://vigilofilestorageprod.blob.core.windows.net/files/99999999-0000-4000-8000-000000000011?se=2026-12-09T18%3A00%3A00Z&sig=fake"}
+      ]}
+    ],
+    "frameworkPlans": [],
+    "yearPlans": [],
+    "customFields": [{"title": "Fokus", "text": "<p>Vennskap</p>"}]
+  },
+  {
+    "id": "77777777-0000-4000-8000-000000000003",
+    "type": "checkIn",
+    "title": null,
+    "postedTime": "2026-11-30T07:30:00Z",
+    "postedBy": {"id": "dddddddd-0000-4000-8000-000000000002", "firstName": "Assistent", "lastName": "Påfunnet", "profilePictureDto": null}
+  }
+]

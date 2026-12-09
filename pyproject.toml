@@ -1,0 +1,42 @@
+[project]
+name = "vigilo"
+version = "0.1.0"
+description = "Home Assistant custom integration showing Vigilo meetings and registration deadlines as calendars"
+readme = "README.md"
+requires-python = ">=3.14.2"
+license = { text = "MIT" }
+authors = [{ name = "Joel Kåberg" }]
+
+# A Home Assistant custom integration, not a wheel: uv manages the
+# environment and the lock file only.
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "pytest-cov",
+    "pytest-homeassistant-custom-component",
+    "ruff",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+# tools/ holds a one-off probe script, kept as written.
+extend-exclude = ["tools", "example"]
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "C4", "E", "F", "G", "I", "LOG", "PIE", "RET", "RUF", "SIM", "T20", "UP", "W"]
+ignore = ["RUF012"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["custom_components"]
+force-sort-within-sections = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["custom_components/vigilo"]

@@ -1,0 +1,158 @@
+{
+  "config": {
+    "step": {
+      "code": {
+        "title": "Logg inn i Vigilo",
+        "description": "1. Åpne [denne innloggingslenken]({authorize_url}) i en ny fane.\n2. Velg kommune og logg inn med ID-porten (BankID eller lignende).\n3. Du havner på en nesten tom Vigilo-side. Åpne sidekilden (Ctrl+U) eller utviklerverktøyene og finn det skjulte skjemafeltet `code`.\n4. Lim inn verdien under. Du kan også lime inn hele sidekilden eller en URL som inneholder `code=`.\n\nKoden utløper etter få minutter og virker bare én gang. Feiler den, viser skjemaet en ny lenke: logg inn på nytt.",
+        "data": {
+          "code": "Autorisasjonskode"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Logg inn i Vigilo på nytt",
+        "description": "Vigilo godtar ikke lenger den lagrede innloggingen. Fortsett for å prøve den én gang til; avviser Vigilo den fortsatt, får du en lenke for å logge inn på nytt med ID-porten."
+      }
+    },
+    "error": {
+      "invalid_auth": "Koden eller klientopplysningene ble avvist. Logg inn på nytt med den nye lenken.",
+      "cannot_connect": "Fikk ikke kontakt med Vigilo.",
+      "unknown": "Uventet feil."
+    },
+    "abort": {
+      "already_configured": "Denne Vigilo-kontoen er allerede satt opp.",
+      "reauth_successful": "Logget inn på nytt.",
+      "wrong_account": "Du logget inn som en annen Vigilo-bruker enn denne oppføringen tilhører.",
+      "reauth_reused": "Den lagrede innloggingen virker igjen. Ingen ny innlogging trengs."
+    }
+  },
+  "services": {
+    "get_messages": {
+      "name": "Hent meldinger",
+      "description": "Én side med meldingstråder (Vigilos api/message-threads) per valgt barn, hver tråd åpnet med meldinger og vedlegg. Vedleggslenkene er direkte nedlastinger som utløper etter noen timer (se url_expires). Hvert barns resultat har page_id for siden som ble levert.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurasjonsoppføring",
+          "description": "Vigilo-kontoen det skal leses fra. Standard er den eneste."
+        },
+        "device_id": {
+          "name": "Barn",
+          "description": "Bare disse barna (Vigilo-enheter). Standard: alle."
+        },
+        "from_date": {
+          "name": "Fra dato",
+          "description": "Vigilos fromDate."
+        },
+        "to_date": {
+          "name": "Til dato",
+          "description": "Vigilos toDate."
+        },
+        "page_size": {
+          "name": "Sidestørrelse",
+          "description": "Vigilos pageSize: tråder per side."
+        },
+        "page_id": {
+          "name": "Side",
+          "description": "Vigilos pageId: hvilken side, fra 1. Standard: den første."
+        },
+        "include_after_school_messages": {
+          "name": "Ta med SFO/AKS",
+          "description": "Vigilos includeAfterSchoolMessages."
+        },
+        "messages_page_size": {
+          "name": "Meldinger per tråd",
+          "description": "Vigilos pageSize når hver tråd åpnes: nyeste meldinger per tråd."
+        }
+      }
+    },
+    "get_news": {
+      "name": "Hent nyheter",
+      "description": "Nyhetsstrømmen (Vigilos api/news-feed) per valgt barn: innlegg, pedagogiske planer, rutiner og inn-/utsjekking, med tekst og direkte vedleggslenker.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurasjonsoppføring",
+          "description": "Vigilo-kontoen det skal leses fra. Standard er den eneste."
+        },
+        "device_id": {
+          "name": "Barn",
+          "description": "Bare disse barna (Vigilo-enheter). Standard: alle."
+        },
+        "last_date": {
+          "name": "Siste dato",
+          "description": "Vigilos lastDate: elementer fram til denne datoen, nyeste først. Standard: i morgen, så dagens elementer kommer med."
+        },
+        "min_page_size": {
+          "name": "Minste antall",
+          "description": "Vigilos minPageSize."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Henting",
+        "description": "Hvor ofte data hentes fra Vigilo. Standard er 360 minutter (6 timer).",
+        "data": {
+          "update_interval": "Hentingsintervall"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "unread_messages": {
+        "name": "Uleste meldinger"
+      },
+      "unread_news": {
+        "name": "Uleste nyheter"
+      },
+      "unread_absence_messages": {
+        "name": "Uleste fraværsmeldinger"
+      },
+      "latest_message": {
+        "name": "Siste melding"
+      }
+    },
+    "event": {
+      "message": {
+        "name": "Melding",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_message": "Ny melding"
+            }
+          }
+        }
+      },
+      "news": {
+        "name": "Nyhet",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "post": "Innlegg",
+              "pedagogical_plan": "Pedagogisk plan",
+              "routine": "Rutine",
+              "check_in": "Sjekket inn",
+              "check_out": "Sjekket ut",
+              "other": "Annet"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_entry": {
+      "message": "Ingen lastet Vigilo-oppføring passer. Velg konfigurasjonsoppføringen."
+    },
+    "unknown_device": {
+      "message": "Enheten er ikke et Vigilo-barn i denne oppføringen."
+    },
+    "auth_failed": {
+      "message": "Vigilo avviste innloggingen. Logg inn på nytt fra Innstillinger > Reparasjoner."
+    },
+    "api_error": {
+      "message": "Forespørsel til Vigilo feilet: {error}"
+    }
+  }
+}

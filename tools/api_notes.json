@@ -1,0 +1,164 @@
+{
+  "routes": {
+    "POST connect/token": {
+      "status": "live",
+      "note": "code and refresh grants"
+    },
+    "GET connect/userinfo": {
+      "status": "app"
+    },
+    "GET api/children": {
+      "status": "live"
+    },
+    "GET api/current-user": {
+      "status": "live",
+      "note": "`deviceId` required (any string), 404 without"
+    },
+    "GET api/required-actions": {
+      "status": "live",
+      "note": "empty list seen"
+    },
+    "GET api/consent-forms/counts": {
+      "status": "live",
+      "note": "shape `totalConsentFormsCount`, `unreadConsentFormsCount`, `consentForms[{clientPersonId, organizationalUnitId, totalConsentFormsCount, unreadConsentFormsCount}]`"
+    },
+    "GET api/news-feed-red-badges": {
+      "status": "live",
+      "note": "`{items: [{childId, redBadges: [{organizationalUnitId, type, value}]}]}`"
+    },
+    "GET api/messages/threads/unread-threads/count": {
+      "status": "live",
+      "note": "`{items: [{childId, numberOfUnreadMessageThreads}]}`"
+    },
+    "GET api/student-absences/unread-threads/count": {
+      "status": "live",
+      "note": "`{items: [{childId, numberOfUnreadAbsenceThreads}]}`"
+    },
+    "GET api/absencecodes": {
+      "status": "live"
+    },
+    "GET api/forms/meetings/invitations/{childId}": {
+      "status": "live",
+      "note": "200, but no meetings on the test account: item shape from the app"
+    },
+    "GET api/forms/registrations/invitations/{childId}": {
+      "status": "live",
+      "note": "real items seen; `reply` null when unanswered"
+    },
+    "GET api/absences": {
+      "status": "live",
+      "note": "kindergarten children only; school children time out"
+    },
+    "GET api/absences/{absenceId}": {
+      "status": "live"
+    },
+    "GET api/student-absences": {
+      "status": "live"
+    },
+    "GET api/student-absences/{absenceId}": {
+      "status": "live"
+    },
+    "GET api/after-school-absences/{absenceId}": {
+      "status": "app",
+      "note": "403 for a non-after-school absence"
+    },
+    "GET api/student-absence-message-threads/{messageThreadId}": {
+      "status": "app",
+      "note": "not called: no already-read thread to open"
+    },
+    "GET api/news-feed": {
+      "status": "live",
+      "note": "all three params required; `lastDate` is `yyyy-MM-dd` (timestamp gives 400); newest first; bare list"
+    },
+    "GET api/posts/{postId}": {
+      "status": "live"
+    },
+    "GET api/pedagogical-plans/{pedagogicalPlanId}": {
+      "status": "app",
+      "note": "no plan on the test account"
+    },
+    "GET api/routines/{id}": {
+      "status": "app",
+      "note": "no routine on the test account"
+    },
+    "GET api/check-ins/{id}": {
+      "status": "live",
+      "note": "`checkInType=clientCheckedIn` or `clientCheckedOut`; live shape `{id, employee{id, firstName, lastName}, createdAt}`"
+    },
+    "GET api/check-in-note-types": {
+      "status": "live",
+      "note": "`category` optional; seen `afterSchoolCheckOut`"
+    },
+    "GET api/check-in-notes": {
+      "status": "live"
+    },
+    "GET api/check-in-note-configuration": {
+      "status": "live",
+      "note": "`{enabledCategories: [str]}`"
+    },
+    "GET api/check-in-note-configuration/registration-deadlines": {
+      "status": "live",
+      "note": "404 without `noteCategory`"
+    },
+    "GET api/consent-forms": {
+      "status": "live"
+    },
+    "GET api/consents": {
+      "status": "live"
+    },
+    "GET api/messages/contact-list": {
+      "status": "live",
+      "note": "keys `relatedEmployees`, `otherEmployees`, `communicationGroups`"
+    },
+    "GET api/message-threads": {
+      "status": "live",
+      "note": "`childIds` required (400 without) and takes exactly one id despite the list type (400 \"Only one child id is supported\"); `fromDate`/`toDate` are `yyyy-MM-dd` and filter; `pageId` counts from 1 and the answer echoes the page served; 50 per page"
+    },
+    "GET api/messages/threads/{threadUid}": {
+      "status": "live",
+      "note": "tested on read threads only, incl. one with attachments"
+    },
+    "GET api/message-threads/{id}/participants": {
+      "status": "live",
+      "note": "`recipients[{person, role, id, type, jobTitle, alias}]`, `messageThreadStarter`"
+    },
+    "GET api/tenants/{id}": {
+      "status": "app",
+      "note": "needs the tenant id (JWT claim), not called"
+    },
+    "GET api/graphical-profiles": {
+      "status": "app",
+      "note": "header `X-Tenant-Id`, not called"
+    },
+    "GET connect/endsession": {
+      "status": "app"
+    }
+  },
+  "models": {
+    "MessageThreadApiModel": [
+      "*`child`: {childId, firstName, lastName} (live)*",
+      "*`sender.profilePicture` (live key; the app model says `profilePictureDto`)*"
+    ],
+    "MessageListApiModel": [
+      "*`organizationalUnitId`: str (live)*",
+      "*`child`: {childId, firstName, lastName, profilePicture} (live)*",
+      "*`numberOfRecipients`: int (live)*"
+    ],
+    "NewsItemApiModel": [
+      "*`editedTime`: str | null (live)*",
+      "*`attachments[].description`, `attachments[].resizedImages` (live)*"
+    ],
+    "Post": [
+      "*`organizationalUnitId`: str (live)*",
+      "*`status`: `published` (live)*",
+      "*`updated`: str | null (live)*",
+      "*`attachments[].attachmentId` (live)*"
+    ],
+    "MessageApiModel": [
+      "*`attachments[].resizedImages` (live)*"
+    ],
+    "ChildApiModel": [
+      "*`profilePicture`: {name, mimeType, url} (live)*"
+    ]
+  }
+}

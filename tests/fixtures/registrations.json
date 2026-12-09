@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "id": "eeeeeeee-0000-4000-8000-000000000001",
+      "registrationType": "multipleChoices",
+      "title": "Juleavslutning",
+      "description": "Kommer dere på juleavslutningen?",
+      "registrationChoices": [
+        {"registrationChoiceId": "ffffffff-0000-4000-8000-000000000001", "choiceNumber": 1, "choiceText": "Ja"},
+        {"registrationChoiceId": "ffffffff-0000-4000-8000-000000000002", "choiceNumber": 2, "choiceText": "Nei"}
+      ],
+      "reply": null,
+      "registrationDeadline": "2026-12-14T23:00:00Z",
+      "attachments": [],
+      "createdByPerson": {"personId": "dddddddd-0000-4000-8000-000000000001", "firstName": "Lærer", "lastName": "Oppdiktet", "profilePictureUrl": null},
+      "publicationTime": "2026-12-01T08:00:00Z",
+      "organizationalUnitId": "aaaaaaaa-0000-4000-8000-000000000001",
+      "organizationalUnitName": "Fiktiv skole"
+    },
+    {
+      "id": "eeeeeeee-0000-4000-8000-000000000002",
+      "registrationType": "multipleChoices",
+      "title": "Skidag",
+      "description": "Påmelding til skidag i januar.",
+      "registrationChoices": [],
+      "reply": null,
+      "registrationDeadline": "2027-01-10T11:00:00Z",
+      "attachments": [],
+      "createdByPerson": null,
+      "publicationTime": "2026-12-05T08:00:00Z",
+      "organizationalUnitId": "aaaaaaaa-0000-4000-8000-000000000001",
+      "organizationalUnitName": "Fiktiv skole"
+    },
+    {
+      "id": "eeeeeeee-0000-4000-8000-000000000003",
+      "registrationType": "multipleChoices",
+      "title": "Uten frist",
+      "description": "Ingen svarfrist.",
+      "registrationChoices": [],
+      "reply": null,
+      "registrationDeadline": null,
+      "attachments": [],
+      "createdByPerson": null,
+      "publicationTime": "2026-12-05T08:00:00Z",
+      "organizationalUnitId": "aaaaaaaa-0000-4000-8000-000000000001",
+      "organizationalUnitName": "Fiktiv skole"
+    }
+  ]
+}

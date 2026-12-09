@@ -1,0 +1,158 @@
+{
+  "config": {
+    "step": {
+      "code": {
+        "title": "Log in to Vigilo",
+        "description": "1. Open [this login link]({authorize_url}) in a new browser tab.\n2. Choose your municipality and log in with ID-porten (BankID or similar).\n3. You end up on a mostly blank Vigilo page. Open the page source (Ctrl+U) or the developer tools and find the hidden form field named `code`.\n4. Paste its value below. You can also paste the whole page source or a URL that holds `code=`.\n\nThe code expires within minutes and works only once. If it fails, this form shows a new link: log in again.",
+        "data": {
+          "code": "Authorization code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Log in to Vigilo again",
+        "description": "Vigilo stopped accepting the saved login. Continue to try it once more; if Vigilo still rejects it, you get a link to log in again with ID-porten."
+      }
+    },
+    "error": {
+      "invalid_auth": "The code or the client credentials were rejected. Log in again with the new link.",
+      "cannot_connect": "Could not reach Vigilo.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Vigilo account is already set up.",
+      "reauth_successful": "Logged in again.",
+      "wrong_account": "You logged in as a different Vigilo user than this entry belongs to.",
+      "reauth_reused": "The saved login works again. No new login needed."
+    }
+  },
+  "services": {
+    "get_messages": {
+      "name": "Get messages",
+      "description": "One page of message threads (Vigilo's api/message-threads) per chosen child, each thread opened with its messages and attachments. Attachment links are direct downloads that expire after a few hours (see url_expires). Each child's result has the page_id served.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "The Vigilo account to read from. Defaults to the only one."
+        },
+        "device_id": {
+          "name": "Children",
+          "description": "Only these children (Vigilo devices). Default: all."
+        },
+        "from_date": {
+          "name": "From date",
+          "description": "Vigilo fromDate."
+        },
+        "to_date": {
+          "name": "To date",
+          "description": "Vigilo toDate."
+        },
+        "page_size": {
+          "name": "Page size",
+          "description": "Vigilo pageSize: threads per page."
+        },
+        "page_id": {
+          "name": "Page",
+          "description": "Vigilo pageId: which page, from 1. Default: the first."
+        },
+        "include_after_school_messages": {
+          "name": "Include SFO/AKS",
+          "description": "Vigilo includeAfterSchoolMessages."
+        },
+        "messages_page_size": {
+          "name": "Messages per thread",
+          "description": "Vigilo pageSize when opening each thread: newest messages per thread."
+        }
+      }
+    },
+    "get_news": {
+      "name": "Get news",
+      "description": "The news feed (Vigilo's api/news-feed) per chosen child: posts, pedagogical plans, routines and check-ins, with text and direct attachment links.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Config entry",
+          "description": "The Vigilo account to read from. Defaults to the only one."
+        },
+        "device_id": {
+          "name": "Children",
+          "description": "Only these children (Vigilo devices). Default: all."
+        },
+        "last_date": {
+          "name": "Last date",
+          "description": "Vigilo lastDate: items up to this date, newest first. Default: tomorrow, so today's items are included."
+        },
+        "min_page_size": {
+          "name": "Minimum items",
+          "description": "Vigilo minPageSize."
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "description": "How often to fetch from Vigilo. Default 360 minutes (6 hours).",
+        "data": {
+          "update_interval": "Poll interval"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "unread_messages": {
+        "name": "Unread messages"
+      },
+      "unread_news": {
+        "name": "Unread news"
+      },
+      "unread_absence_messages": {
+        "name": "Unread absence messages"
+      },
+      "latest_message": {
+        "name": "Latest message"
+      }
+    },
+    "event": {
+      "message": {
+        "name": "Message",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "new_message": "New message"
+            }
+          }
+        }
+      },
+      "news": {
+        "name": "News",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "post": "Post",
+              "pedagogical_plan": "Pedagogical plan",
+              "routine": "Routine",
+              "check_in": "Checked in",
+              "check_out": "Checked out",
+              "other": "Other"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_entry": {
+      "message": "No loaded Vigilo entry matches. Pick the config entry."
+    },
+    "unknown_device": {
+      "message": "The device is not a Vigilo child of this entry."
+    },
+    "auth_failed": {
+      "message": "Vigilo rejected the login. Log in again from Settings > Repairs."
+    },
+    "api_error": {
+      "message": "Vigilo request failed: {error}"
+    }
+  }
+}

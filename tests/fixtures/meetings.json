@@ -1,0 +1,58 @@
+{
+  "items": [
+    {
+      "id": "bbbbbbbb-0000-4000-8000-000000000001",
+      "title": "Utviklingssamtale",
+      "description": "Samtale om trivsel og læring.",
+      "location": "Klasserom 3A",
+      "meetingType": "parentTeacherConference",
+      "organizationalUnitId": "aaaaaaaa-0000-4000-8000-000000000001",
+      "organizationalUnitName": "Fiktiv skole",
+      "publicationTime": "2026-12-01T08:00:00Z",
+      "registrationDeadline": "2026-12-10T22:59:00Z",
+      "meetingOccurrences": [
+        {"meetingOccurrenceId": "cccccccc-0000-4000-8000-000000000001", "startTime": "2026-12-15T07:00:00Z", "endTime": "2026-12-15T07:30:00Z", "isAvailable": true},
+        {"meetingOccurrenceId": "cccccccc-0000-4000-8000-000000000002", "startTime": "2026-12-15T08:00:00Z", "endTime": "2026-12-15T08:30:00Z", "isAvailable": false},
+        {"meetingOccurrenceId": "cccccccc-0000-4000-8000-000000000003", "startTime": "2026-12-15T09:00:00Z", "endTime": "2026-12-15T09:30:00Z", "isAvailable": true}
+      ],
+      "reply": {"meetingOccurrenceId": "cccccccc-0000-4000-8000-000000000002", "replyTime": "2026-12-02T10:00:00Z", "confirmationSentTime": "2026-12-02T10:00:05Z"},
+      "attachments": [],
+      "createdByPerson": {"personId": "dddddddd-0000-4000-8000-000000000001", "firstName": "Lærer", "lastName": "Oppdiktet", "profilePictureUrl": null}
+    },
+    {
+      "id": "bbbbbbbb-0000-4000-8000-000000000002",
+      "title": "Foreldremøte",
+      "description": "Felles møte for foreldre.",
+      "location": "Gymsalen",
+      "meetingType": "parentMeeting",
+      "organizationalUnitId": "aaaaaaaa-0000-4000-8000-000000000001",
+      "organizationalUnitName": "Fiktiv skole",
+      "publicationTime": "2026-12-01T08:00:00Z",
+      "registrationDeadline": null,
+      "meetingOccurrences": [
+        {"meetingOccurrenceId": "cccccccc-0000-4000-8000-000000000004", "startTime": "2026-12-16T17:00:00Z", "endTime": "2026-12-16T18:30:00Z", "isAvailable": true}
+      ],
+      "reply": null,
+      "attachments": [],
+      "createdByPerson": {"personId": "dddddddd-0000-4000-8000-000000000001", "firstName": "Lærer", "lastName": "Oppdiktet", "profilePictureUrl": null}
+    },
+    {
+      "id": "bbbbbbbb-0000-4000-8000-000000000003",
+      "title": "Samtale med helsesykepleier",
+      "description": "Velg et tidspunkt.",
+      "location": "Helserommet",
+      "meetingType": "other",
+      "organizationalUnitId": "aaaaaaaa-0000-4000-8000-000000000001",
+      "organizationalUnitName": "Fiktiv skole",
+      "publicationTime": "2026-12-03T08:00:00Z",
+      "registrationDeadline": "2026-12-12T22:59:00Z",
+      "meetingOccurrences": [
+        {"meetingOccurrenceId": "cccccccc-0000-4000-8000-000000000005", "startTime": "2026-12-18T08:00:00Z", "endTime": "2026-12-18T08:20:00Z", "isAvailable": true},
+        {"meetingOccurrenceId": "cccccccc-0000-4000-8000-000000000006", "startTime": "2026-12-18T08:20:00Z", "endTime": "2026-12-18T08:40:00Z", "isAvailable": true}
+      ],
+      "reply": null,
+      "attachments": [],
+      "createdByPerson": null
+    }
+  ]
+}
