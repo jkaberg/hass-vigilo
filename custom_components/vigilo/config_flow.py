@@ -18,11 +18,15 @@ from .auth import async_reuse_login
 from .const import (
     CONF_CODE,
     CONF_REFRESH_TOKEN,
+    CONF_TIMETABLE_INTERVAL,
     CONF_UPDATE_INTERVAL,
     CONF_USER_ID,
+    DEFAULT_TIMETABLE_INTERVAL,
     DEFAULT_UPDATE_INTERVAL,
     DOMAIN,
+    MAX_TIMETABLE_INTERVAL,
     MAX_UPDATE_INTERVAL,
+    MIN_TIMETABLE_INTERVAL,
     MIN_UPDATE_INTERVAL,
 )
 
@@ -112,18 +116,25 @@ class VigiloConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class VigiloOptionsFlow(OptionsFlowWithReload):
-    """Set the poll interval; the entry reloads when it changes."""
+    """Set the poll intervals; the entry reloads when they change."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the interval form."""
         if user_input is not None:
-            return self.async_create_entry(data={CONF_UPDATE_INTERVAL: int(user_input[CONF_UPDATE_INTERVAL])})
-        current = self.config_entry.options.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)
+            return self.async_create_entry(
+                data={
+                    CONF_UPDATE_INTERVAL: int(user_input[CONF_UPDATE_INTERVAL]),
+                    CONF_TIMETABLE_INTERVAL: int(user_input[CONF_TIMETABLE_INTERVAL]),
+                }
+            )
+        options = self.config_entry.options
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_UPDATE_INTERVAL, default=current): NumberSelector(
+                    vol.Required(
+                        CONF_UPDATE_INTERVAL, default=options.get(CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL)
+                    ): NumberSelector(
                         NumberSelectorConfig(
                             min=MIN_UPDATE_INTERVAL,
                             max=MAX_UPDATE_INTERVAL,
@@ -131,7 +142,19 @@ class VigiloOptionsFlow(OptionsFlowWithReload):
                             unit_of_measurement="min",
                             mode=NumberSelectorMode.BOX,
                         )
-                    )
+                    ),
+                    vol.Required(
+                        CONF_TIMETABLE_INTERVAL,
+                        default=options.get(CONF_TIMETABLE_INTERVAL, DEFAULT_TIMETABLE_INTERVAL),
+                    ): NumberSelector(
+                        NumberSelectorConfig(
+                            min=MIN_TIMETABLE_INTERVAL,
+                            max=MAX_TIMETABLE_INTERVAL,
+                            step=1,
+                            unit_of_measurement="d",
+                            mode=NumberSelectorMode.BOX,
+                        )
+                    ),
                 }
             ),
         )

@@ -12,8 +12,10 @@ from .coordinator import VigiloConfigEntry
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: VigiloConfigEntry) -> dict[str, Any]:
     """Counts per child and coordinator health. Children are numbered, not named."""
     coordinator = entry.runtime_data
+    timetable = coordinator.timetable
+    lessons = (timetable.data if timetable else None) or {}
     children = []
-    for n, data in enumerate((coordinator.data or {}).values(), start=1):
+    for n, (child_id, data) in enumerate((coordinator.data or {}).items(), start=1):
         child = data.get("child") or {}
         children.append(
             {
@@ -28,6 +30,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: VigiloC
                 "unread_messages": data.get("unread_messages"),
                 "unread_news": data.get("unread_news"),
                 "unread_absences": data.get("unread_absences"),
+                "lessons": len(lessons[child_id]) if child_id in lessons else None,
             }
         )
     return {
@@ -36,6 +39,11 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: VigiloC
             "last_update_success": coordinator.last_update_success,
             "update_interval": str(coordinator.update_interval),
             "failing_sections": sorted(coordinator._failing),
+        },
+        "timetable": {
+            "last_update_success": timetable.last_update_success if timetable else None,
+            "update_interval": str(timetable.update_interval) if timetable else None,
+            "weeks": timetable.weeks if timetable else None,
         },
         "children": children,
     }

@@ -158,17 +158,23 @@ async def test_reauth_wrong_account(
 async def test_options_poll_interval(
     hass: HomeAssistant, config_entry: MockConfigEntry, mock_vigilo: Callable[..., None]
 ) -> None:
-    """The poll interval defaults to 6 hours and can be changed; the entry reloads with it."""
+    """The poll intervals default to 6 hours and 7 days and can be changed; the entry reloads with them."""
     config_entry.add_to_hass(hass)
     await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     assert config_entry.runtime_data.update_interval == timedelta(hours=6)
+    assert config_entry.runtime_data.timetable.update_interval == timedelta(days=7)
 
     result = await hass.config_entries.options.async_init(config_entry.entry_id)
     assert result["step_id"] == "init"
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {"update_interval": 60})
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"update_interval": 60, "timetable_interval": 14}
+    )
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert config_entry.options == {"update_interval": 60}
+    assert config_entry.options == {"update_interval": 60, "timetable_interval": 14}
     assert config_entry.runtime_data.update_interval == timedelta(hours=1)
+    assert config_entry.runtime_data.timetable.update_interval == timedelta(days=14)
+    # 14 days between fetches: this week and three more, so a week ahead is always there.
+    assert config_entry.runtime_data.timetable.weeks == 4
     assert config_entry.data[CONF_USER_ID] == USER_ID

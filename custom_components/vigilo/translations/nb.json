@@ -91,14 +91,20 @@
     "step": {
       "init": {
         "title": "Henting",
-        "description": "Hvor ofte data hentes fra Vigilo. Standard er 360 minutter (6 timer).",
+        "description": "Hvor ofte data hentes fra Vigilo. Standard er 360 minutter (6 timer). Timeplanen endres sjelden og har sitt eget intervall, standard hver 7. dag.",
         "data": {
-          "update_interval": "Hentingsintervall"
+          "update_interval": "Hentingsintervall",
+          "timetable_interval": "Timeplanintervall"
         }
       }
     }
   },
   "entity": {
+    "calendar": {
+      "timetable": {
+        "name": "Timeplan"
+      }
+    },
     "sensor": {
       "unread_messages": {
         "name": "Uleste meldinger"

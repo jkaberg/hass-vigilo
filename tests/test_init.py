@@ -21,7 +21,8 @@ async def test_setup_and_unload(hass: HomeAssistant, config_entry: MockConfigEnt
     await hass.async_block_till_done()
     assert config_entry.state is ConfigEntryState.LOADED
     assert config_entry.data[CONF_REFRESH_TOKEN] == "refresh-1"
-    assert len(hass.states.async_entity_ids("calendar")) == 2
+    # One per child, plus the timetable of the school child.
+    assert len(hass.states.async_entity_ids("calendar")) == 3
 
     assert await hass.config_entries.async_unload(config_entry.entry_id)
     await hass.async_block_till_done()

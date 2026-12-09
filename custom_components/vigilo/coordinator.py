@@ -1,11 +1,12 @@
-"""Polls Vigilo for each child's forms, messages, news and unread counts."""
+"""Polls Vigilo for each child's forms, messages, news and unread counts, and the timetable."""
 
 from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 import logging
+import math
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -17,7 +18,13 @@ from homeassistant.util import dt as dt_util
 
 from . import normalize
 from .api import VigiloApi, VigiloApiError, VigiloAuthError
-from .const import CONF_UPDATE_INTERVAL, DEFAULT_UPDATE_INTERVAL, DOMAIN
+from .const import (
+    CONF_TIMETABLE_INTERVAL,
+    CONF_UPDATE_INTERVAL,
+    DEFAULT_TIMETABLE_INTERVAL,
+    DEFAULT_UPDATE_INTERVAL,
+    DOMAIN,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -59,6 +66,8 @@ class VigiloCoordinator(DataUpdateCoordinator[VigiloData]):
         self._failing: set[str] = set()
         # Bumped on every successful update; event entities fire each batch once.
         self.serial = 0
+        # Set up next to this one in async_setup_entry.
+        self.timetable: VigiloTimetableCoordinator | None = None
 
     async def _async_setup(self) -> None:
         self._markers = await self._store.async_load() or {}
@@ -162,3 +171,87 @@ class VigiloCoordinator(DataUpdateCoordinator[VigiloData]):
         if marker is None:
             return []
         return [normalize.news_item(i) for t, i in sorted(timed, key=lambda x: x[0]) if t > marker]
+
+
+def school_units(child: dict[str, Any]) -> list[str]:
+    """Ids of a child's school units, the only ones with a timetable."""
+    units = child.get("organizationalUnits") or []
+    return [u["id"] for u in units if isinstance(u, dict) and u.get("type") == "school" and u.get("id")]
+
+
+def iso_week(day: date) -> str:
+    """The week parameter the web portal takes: `2026-50`."""
+    year, week, _ = day.isocalendar()
+    return f"{year}-{week:02d}"
+
+
+class VigiloTimetableCoordinator(DataUpdateCoordinator[dict[str, list[dict[str, Any]]]]):
+    """Lessons per school child, fetched every few days: {child_id: [lesson + "date"]}.
+
+    Each lesson is the web portal's item with `date` (yyyy-MM-dd) added. Fetches this week
+    and enough weeks after it that the calendar still reaches a week ahead just before the
+    next fetch. Children come from the main coordinator, so a child added to the account
+    shows up at the next timetable fetch.
+    """
+
+    config_entry: VigiloConfigEntry
+
+    def __init__(self, hass: HomeAssistant, entry: VigiloConfigEntry, main: VigiloCoordinator) -> None:
+        days = entry.options.get(CONF_TIMETABLE_INTERVAL, DEFAULT_TIMETABLE_INTERVAL)
+        super().__init__(
+            hass, _LOGGER, config_entry=entry, name=f"{DOMAIN} timetable", update_interval=timedelta(days=days)
+        )
+        self._main = main
+        self.weeks = 1 + math.ceil(days / 7) + 1
+        self._failing: set[str] = set()
+
+    async def _async_child(self, child_id: str, units: list[str], weeks: list[date]) -> list[dict[str, Any]]:
+        answers = await asyncio.gather(
+            *(self._async_lessons(child_id, unit, monday) for monday in weeks for unit in units)
+        )
+        seen: set[tuple[str, Any]] = set()
+        lessons = []
+        for lesson in (lesson for answer in answers for lesson in answer):
+            key = (lesson["date"], lesson.get("id"))
+            if key not in seen:
+                seen.add(key)
+                lessons.append(lesson)
+        return sorted(lessons, key=lambda lesson: (lesson["date"], str(lesson.get("startTime"))))
+
+    async def _async_lessons(self, child_id: str, unit: str, monday: date) -> list[dict[str, Any]]:
+        """One unit's lessons in the week starting `monday`, each with its date."""
+        out = []
+        for lesson in await self._main.api.async_get_lessons(child_id, unit, iso_week(monday)):
+            day = lesson.get("dayOfWeek")
+            if isinstance(day, int) and 1 <= day <= 7:
+                out.append({**lesson, "date": (monday + timedelta(days=day - 1)).isoformat()})
+        return out
+
+    async def _async_update_data(self) -> dict[str, list[dict[str, Any]]]:
+        previous = self.data or {}
+        today = dt_util.now().date()
+        monday = today - timedelta(days=today.weekday())
+        weeks = [monday + timedelta(weeks=n) for n in range(self.weeks)]
+        children = {
+            cid: units
+            for cid, data in (self._main.data or {}).items()
+            if (units := school_units(data.get("child") or {}))
+        }
+        data: dict[str, list[dict[str, Any]]] = {}
+        for cid, units in children.items():
+            try:
+                data[cid] = await self._async_child(cid, units, weeks)
+            except VigiloAuthError as err:
+                raise ConfigEntryAuthFailed(str(err)) from err
+            except VigiloApiError as err:
+                if cid not in self._failing:
+                    _LOGGER.warning("Vigilo timetable could not be fetched, keeping the last one: %s", err)
+                    self._failing.add(cid)
+                data[cid] = previous.get(cid, [])
+                continue
+            if cid in self._failing:
+                _LOGGER.info("Vigilo timetable can be fetched again")
+                self._failing.discard(cid)
+        if children and len(self._failing & children.keys()) == len(children) and not previous:
+            raise UpdateFailed("no timetable could be fetched")
+        return data

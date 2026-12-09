@@ -12,6 +12,7 @@ Not official. It talks to Vigilo the same way the Android app does, with the app
 ## What it does
 
 - A calendar per child with meetings and registration deadlines
+- A timetable calendar per school child, with every lesson
 - Unread counters for messages and news
 - An event per new message thread and news item
 - Two actions that hand messages, news and attachment links to scripts and automations
@@ -56,7 +57,7 @@ The login is the awkward part. ID-porten hands the login back to the phone app, 
 
 The code works once and expires within minutes. If it fails, the form gives you a new link.
 
-Vigilo is polled every 6 hours. Change it under **Configure**, anywhere from 15 minutes to 24 hours.
+Vigilo is polled every 6 hours. Change it under **Configure**, anywhere from 15 minutes to 24 hours. The timetable changes rarely, so it has its own interval: every 7 days, from 1 to 28. It is also fetched when Home Assistant starts.
 
 ### When the login stops working
 
@@ -71,6 +72,7 @@ One device per child, named after the first name:
 | Entity | Default | |
 |---|---|---|
 | `calendar.vigilo_<child>` | on | Meetings and registration deadlines, see below |
+| `calendar.vigilo_<child>_timetable` | on | School children only: every lesson, see below |
 | `sensor.vigilo_<child>_unread_messages` | on | Unread message threads, counted like the app |
 | `sensor.vigilo_<child>_unread_news` | on | Unread news |
 | `sensor.vigilo_<child>_unread_absence_messages` | off | Unread absence threads |
@@ -90,6 +92,12 @@ Events fire on the poll that finds the item, so with the default interval up to 
 | Registration form | `Svarfrist: <title>` at the deadline, 15 minutes long. Skipped if there's no deadline |
 
 Times show in your Home Assistant time zone. Every event has a stable UID from Vigilo.
+
+### Timetable
+
+Every lesson from the school's timetable, titled with the subject and with the class in the description. It holds this week and the next two (more with a longer interval), as the school planned them: holiday weeks are empty. Teacher and room are left out, Vigilo had them empty. Kindergarten and after-school (SFO) have no timetable.
+
+The timetable comes from Vigilo's parent web portal, not the app's API, with the same login. If it can't be fetched the rest of the integration works as before, and the calendar keeps the last timetable it had.
 
 To copy the events to Google Calendar, see [docs/google-calendar.md](docs/google-calendar.md).
 
@@ -129,7 +137,7 @@ Data only goes between Home Assistant and Vigilo.
 
 - The config entry keeps a refresh token and your Vigilo user id (`sub`). Nothing else from the login.
 - The access token also carries your national ID number. It's never stored, logged or shown, and no tokens are logged.
-- Calendar events show titles, descriptions, places and the school or kindergarten name.
+- Calendar events show titles, descriptions, places and the school or kindergarten name. Timetable events show the subject and class.
 - Message events carry the sender's name, not the text. News events carry the title. Both end up in the recorder history.
 - Message text, news and attachment links only leave the integration through the actions.
 

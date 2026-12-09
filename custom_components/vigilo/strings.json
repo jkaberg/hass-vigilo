@@ -91,14 +91,20 @@
     "step": {
       "init": {
         "title": "Polling",
-        "description": "How often to fetch from Vigilo. Default 360 minutes (6 hours).",
+        "description": "How often to fetch from Vigilo. Default 360 minutes (6 hours). The timetable changes rarely and has its own interval, default every 7 days.",
         "data": {
-          "update_interval": "Poll interval"
+          "update_interval": "Poll interval",
+          "timetable_interval": "Timetable interval"
         }
       }
     }
   },
   "entity": {
+    "calendar": {
+      "timetable": {
+        "name": "Timetable"
+      }
+    },
     "sensor": {
       "unread_messages": {
         "name": "Unread messages"

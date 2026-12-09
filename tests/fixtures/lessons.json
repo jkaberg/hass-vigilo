@@ -1,0 +1,113 @@
+[
+  {
+    "employee": null,
+    "substituteEmployee": null,
+    "id": 1,
+    "startTime": "08:30:00",
+    "endTime": "09:15:00",
+    "dayOfWeek": 1,
+    "duration": 45,
+    "subject": {
+      "id": 901,
+      "subjectBaseId": 801,
+      "name": "Norsk",
+      "shortName": "NOR",
+      "color": "#4caf50",
+      "isClassSubject": true,
+      "sortOrder": 1
+    },
+    "employeePosition": null,
+    "substituteEmployeePosition": null,
+    "room": null,
+    "group": {
+      "id": 700,
+      "name": "3A",
+      "groupType": "CLASS",
+      "parentGroups": [
+        {
+          "id": 701,
+          "name": "Trinn 3"
+        }
+      ]
+    },
+    "schedulingType": {
+      "key": "ORD",
+      "name": "Ordinær"
+    },
+    "studentInOtherTuition": false
+  },
+  {
+    "employee": null,
+    "substituteEmployee": null,
+    "id": 2,
+    "startTime": "09:15:00",
+    "endTime": "10:00:00",
+    "dayOfWeek": 1,
+    "duration": 45,
+    "subject": {
+      "id": 902,
+      "subjectBaseId": 802,
+      "name": "Matematikk",
+      "shortName": "MAT",
+      "color": "#2196f3",
+      "isClassSubject": true,
+      "sortOrder": 2
+    },
+    "employeePosition": null,
+    "substituteEmployeePosition": null,
+    "room": null,
+    "group": {
+      "id": 700,
+      "name": "3A",
+      "groupType": "CLASS",
+      "parentGroups": [
+        {
+          "id": 701,
+          "name": "Trinn 3"
+        }
+      ]
+    },
+    "schedulingType": {
+      "key": "ORD",
+      "name": "Ordinær"
+    },
+    "studentInOtherTuition": false
+  },
+  {
+    "employee": null,
+    "substituteEmployee": null,
+    "id": 3,
+    "startTime": "12:00:00",
+    "endTime": "13:30:00",
+    "dayOfWeek": 3,
+    "duration": 90,
+    "subject": {
+      "id": 903,
+      "subjectBaseId": 803,
+      "name": "Kroppsøving",
+      "shortName": "KRØ",
+      "color": "#ff9800",
+      "isClassSubject": true,
+      "sortOrder": 3
+    },
+    "employeePosition": null,
+    "substituteEmployeePosition": null,
+    "room": null,
+    "group": {
+      "id": 700,
+      "name": "3A",
+      "groupType": "CLASS",
+      "parentGroups": [
+        {
+          "id": 701,
+          "name": "Trinn 3"
+        }
+      ]
+    },
+    "schedulingType": {
+      "key": "ORD",
+      "name": "Ordinær"
+    },
+    "studentInOtherTuition": false
+  }
+]

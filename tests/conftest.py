@@ -21,6 +21,7 @@ from custom_components.vigilo.const import (
     CONF_USER_ID,
     DEFAULT_API_URL,
     DEFAULT_AUTH_URL,
+    DEFAULT_WEB_URL,
     DOMAIN,
 )
 
@@ -36,6 +37,7 @@ THREAD_2 = "44444444-0000-4000-8000-000000000002"
 
 TOKEN_URL = f"{DEFAULT_AUTH_URL}/connect/token"
 API = DEFAULT_API_URL
+WEB = DEFAULT_WEB_URL
 
 
 COUNTS = {
@@ -118,6 +120,8 @@ def mock_vigilo(aioclient_mock: AiohttpClientMocker) -> Callable[..., None]:
         news: Any = None,
         thread_status: int = 200,
         threads_status: int = 200,
+        lessons: Any = None,
+        lessons_status: int = 200,
     ) -> None:
         """refresh_rejected: the saved refresh token is dead, a code exchange still works."""
         aioclient_mock.clear_requests()
@@ -154,6 +158,12 @@ def mock_vigilo(aioclient_mock: AiohttpClientMocker) -> Callable[..., None]:
         aioclient_mock.get(f"{API}api/news-feed?childId={CHILD_B}", json=[])
         aioclient_mock.get(f"{API}api/news-feed-red-badges", json=COUNTS["news"])
         aioclient_mock.get(f"{API}api/student-absences/unread-threads/count", json=COUNTS["absences"])
+        # Only child A goes to school; every week answers the same lessons.
+        aioclient_mock.get(
+            f"{WEB}api/students/{CHILD_A}/lessons",
+            status=lessons_status,
+            json=lessons if lessons is not None else load("lessons"),
+        )
 
     _register()
     return _register

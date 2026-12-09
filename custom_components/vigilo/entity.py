@@ -16,6 +16,18 @@ def child_device_identifier(user_id: str | None, child_id: str) -> tuple[str, st
     return (DOMAIN, f"{user_id}_{child_id}")
 
 
+def child_device_info(coordinator: VigiloCoordinator, child_id: str) -> DeviceInfo:
+    """The device of a child, shared by all of its entities."""
+    user_id = coordinator.config_entry.unique_id
+    child = coordinator.data[child_id]["child"]
+    return DeviceInfo(
+        identifiers={child_device_identifier(user_id, child_id)},
+        name=f"Vigilo {child.get('firstName') or child_id[:8]}",
+        manufacturer="Vigilo",
+        entry_type=DeviceEntryType.SERVICE,
+    )
+
+
 class VigiloChildEntity(CoordinatorEntity[VigiloCoordinator]):
     """An entity on a child's device."""
 
@@ -25,14 +37,8 @@ class VigiloChildEntity(CoordinatorEntity[VigiloCoordinator]):
         super().__init__(coordinator)
         self._child_id = child_id
         user_id = coordinator.config_entry.unique_id
-        child = coordinator.data[child_id]["child"]
         self._attr_unique_id = f"{user_id}_{child_id}" + (f"_{key}" if key else "")
-        self._attr_device_info = DeviceInfo(
-            identifiers={child_device_identifier(user_id, child_id)},
-            name=f"Vigilo {child.get('firstName') or child_id[:8]}",
-            manufacturer="Vigilo",
-            entry_type=DeviceEntryType.SERVICE,
-        )
+        self._attr_device_info = child_device_info(coordinator, child_id)
 
     @property
     def available(self) -> bool:

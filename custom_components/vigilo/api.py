@@ -25,6 +25,7 @@ from .const import (
     CLIENT_SECRET,
     DEFAULT_API_URL,
     DEFAULT_AUTH_URL,
+    DEFAULT_WEB_URL,
     REDIRECT_URI,
     SCOPE,
     TOKEN_EXPIRY_MARGIN,
@@ -103,6 +104,7 @@ class VigiloApi:
         *,
         auth_url: str = DEFAULT_AUTH_URL,
         api_url: str = DEFAULT_API_URL,
+        web_url: str = DEFAULT_WEB_URL,
         refresh_token: str | None = None,
         user_id: str | None = None,
         on_token_update: Callable[[str], None] | None = None,
@@ -112,6 +114,7 @@ class VigiloApi:
         self._client_secret = client_secret
         self._auth_url = auth_url.rstrip("/")
         self._api_url = api_url if api_url.endswith("/") else api_url + "/"
+        self._web_url = web_url if web_url.endswith("/") else web_url + "/"
         self._refresh_token = refresh_token
         self._access_token: str | None = None
         self._expires_at = 0.0
@@ -218,17 +221,30 @@ class VigiloApi:
             return self._access_token
 
     async def _async_api_get(
-        self, path: str, params: list[tuple[str, str]] | None, extra_headers: dict[str, str] | None = None
+        self,
+        path: str,
+        params: list[tuple[str, str]] | None,
+        extra_headers: dict[str, str] | None = None,
+        *,
+        web: bool = False,
     ) -> tuple[int, str, Any]:
         """GET an API path as the app does, refreshing and retrying once on 401.
 
+        `web`: the path is on the web parent portal, which gets the bearer token only.
         Returns status, content type and the parsed JSON (None if the body is not JSON).
         """
         if self.user_id is None:
             raise VigiloAuthError("no user id")
-        url = urljoin(self._api_url, path)
-        # The app's interceptor adds userId and appVersion to every API call.
-        query = [("userId", self.user_id), ("appVersion", APP_VERSION), *(params or [])]
+        if web:
+            url = urljoin(self._web_url, path)
+            query = list(params or [])
+            base_headers: dict[str, str] = {}
+            skip: tuple[str, ...] = ()
+        else:
+            url = urljoin(self._api_url, path)
+            # The app's interceptor adds userId and appVersion to every API call.
+            query = [("userId", self.user_id), ("appVersion", APP_VERSION), *(params or [])]
+            base_headers, skip = APP_HEADERS, SKIP_AUTO_HEADERS
         rejected: str | None = None
         for attempt in range(2):
             token = await self._async_access_token(rejected)
@@ -236,8 +252,8 @@ class VigiloApi:
                 async with self._session.get(
                     url,
                     params=query,
-                    headers={**APP_HEADERS, **(extra_headers or {}), "Authorization": f"Bearer {token}"},
-                    skip_auto_headers=SKIP_AUTO_HEADERS,
+                    headers={**base_headers, **(extra_headers or {}), "Authorization": f"Bearer {token}"},
+                    skip_auto_headers=skip,
                     timeout=REQUEST_TIMEOUT,
                 ) as resp:
                     if resp.status == 401 and attempt == 0:
@@ -252,8 +268,8 @@ class VigiloApi:
                 raise VigiloApiError(f"GET {path} failed: {type(err).__name__}") from err
         raise AssertionError("unreachable")
 
-    async def _async_get(self, path: str, params: list[tuple[str, str]] | None = None) -> Any:
-        status, _content_type, body = await self._async_api_get(path, params)
+    async def _async_get(self, path: str, params: list[tuple[str, str]] | None = None, *, web: bool = False) -> Any:
+        status, _content_type, body = await self._async_api_get(path, params, web=web)
         if status == 401:
             # The token is fresh, so this route refuses this user or child: not a dead login.
             raise VigiloApiError(f"GET {path} still unauthorized after refresh")
@@ -358,3 +374,18 @@ class VigiloApi:
             "api/student-absences/unread-threads/count", [("studentIds", c) for c in child_ids]
         )
         return {i["childId"]: int(i.get("numberOfUnreadAbsenceThreads") or 0) for i in items if i.get("childId")}
+
+    async def async_get_lessons(self, child_id: str, organizational_unit_id: str, week: str) -> list[dict[str, Any]]:
+        """A school child's lessons in one ISO week (`2026-50`), from the web parent portal.
+
+        The week as planned: holiday weeks come back empty. Kindergarten and after-school
+        units answer 404 or 502, so call this for school units only.
+        """
+        data = await self._async_get(
+            f"api/students/{child_id}/lessons",
+            [("organizationalUnitId", organizational_unit_id), ("week", week)],
+            web=True,
+        )
+        if not isinstance(data, list):
+            raise VigiloApiError("lessons is not a list")
+        return [lesson for lesson in data if isinstance(lesson, dict)]

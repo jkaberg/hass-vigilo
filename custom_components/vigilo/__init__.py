@@ -12,7 +12,7 @@ from homeassistant.helpers.typing import ConfigType
 from . import services
 from .api import VigiloApi
 from .const import CONF_REFRESH_TOKEN, CONF_USER_ID, DOMAIN
-from .coordinator import STORE_VERSION, VigiloConfigEntry, VigiloCoordinator
+from .coordinator import STORE_VERSION, VigiloConfigEntry, VigiloCoordinator, VigiloTimetableCoordinator
 
 PLATFORMS = [Platform.CALENDAR, Platform.EVENT, Platform.SENSOR]
 
@@ -40,6 +40,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: VigiloConfigEntry) -> bo
     )
     coordinator = VigiloCoordinator(hass, entry, api)
     await coordinator.async_config_entry_first_refresh()
+    # Not a first refresh: the timetable is an extra, a failed fetch must not stop setup.
+    coordinator.timetable = VigiloTimetableCoordinator(hass, entry, coordinator)
+    await coordinator.timetable.async_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True

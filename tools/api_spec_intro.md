@@ -13,7 +13,7 @@ file.
 | Auth server (`{AUTH}`) | `https://auth.prod.vigilo-oas.no` | `auth.staging…`, `auth.dev…` |
 | Parent API (`{API}`) | `https://api-gw-parent-app.prod.vigilo-oas.no/` | `…staging…`, `…dev…` |
 | Files (attachments, pictures) | `https://vigilofilestorageprod.blob.core.windows.net/` | |
-| Allergy forms (web view) | `https://web-parent.prod.vigilo-oas.no/allergies/` | |
+| Web parent portal (`{WEB}`) | `https://web-parent.prod.vigilo-oas.no/` | allergy forms web view at `allergies/` |
 | Push | Firebase project `vigiloapps-1209` (FCM) | Huawei HMS on Huawei devices |
 | Feature flags | LaunchDarkly (`clientsdk.launchdarkly.com`, `mobile.launchdarkly.com`) | |
 
@@ -81,3 +81,29 @@ What the app's OkHttp client sends, and what this integration copies:
 `routine` (app). Detail routes: `api/posts/{id}`, `api/pedagogical-plans/{id}`,
 `api/routines/{id}`, `api/check-ins/{id}?checkInType=clientCheckedIn|clientCheckedOut`.
 Unknown types are shown as posts by the app.
+
+## Web parent portal (`{WEB}`) — live
+
+The parent web portal's own API. It is not in the app, but it accepts the app's access
+token, so this integration uses it for the timetable, which the app API lacks. Found through
+[fredrsat/vigilo-connector](https://github.com/fredrsat/vigilo-connector), checked on
+2026-12-09 with read-only calls over 25 weeks and three children.
+
+- Send `Authorization: Bearer <access token>` only: no `userId`/`appVersion` query, no
+  app User-Agent. Ids are the same as in the app API (`childId`, `organizationalUnits[].id`).
+- `GET {WEB}api/students/{childId}/lessons?organizationalUnitId=&week=yyyy-WW` (ISO week,
+  e.g. `2026-50`): bare list of lessons `{id, dayOfWeek (1 = Monday), startTime, endTime
+  (local `HH:mm:ss`), duration (min), subject{id, name, shortName, color, ...}, group{id,
+  name, groupType, parentGroups}, schedulingType{key, name}, employee, substituteEmployee,
+  employeePosition, substituteEmployeePosition, room, studentInOtherTuition}`. The week as
+  planned: holiday weeks are empty, short weeks shorter. `employee` and `room` were null in
+  every lesson seen. School units only: kindergarten and after-school units answer 502 or
+  404; a school unit the child has left answers an empty list.
+- `GET {WEB}api/scheduling-events/{childId}/student?organizationalUnitId=&week=`: bare list
+  `{id, key, dayOfWeek, fullDayEvent, startTime, endTime, duration, student{id, alias,
+  firstName, lastName}, schedulingType{key, name}, description}`. Only `STUDENT_ABSENCE`
+  seen. Not used.
+- Also answer 200: `api/current-user`, `api/children/my` (children with the national ID
+  number and address: not used), `api/school-years?organizationalUnitId=`,
+  `api/consent-forms?childId=&organizationalUnitId=`, `api/absences?childIds=`,
+  `api/news-feed?childIds=&fromDate=&toDate=`.

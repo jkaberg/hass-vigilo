@@ -1,5 +1,8 @@
 {
   "entity": {
+    "calendar": {
+      "timetable": {"default": "mdi:timetable"}
+    },
     "event": {
       "message": {"default": "mdi:message-text"},
       "news": {"default": "mdi:newspaper-variant"}
