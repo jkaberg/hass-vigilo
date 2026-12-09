@@ -42,7 +42,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: VigiloConfigEntry) -> bo
     await coordinator.async_config_entry_first_refresh()
     # Not a first refresh: the timetable is an extra, a failed fetch must not stop setup.
     coordinator.timetable = VigiloTimetableCoordinator(hass, entry, coordinator)
-    await coordinator.timetable.async_refresh()
+    await coordinator.timetable.async_start()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
@@ -54,5 +54,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: VigiloConfigEntry) -> b
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: VigiloConfigEntry) -> None:
-    """Forget the saved "last seen" markers."""
+    """Forget the saved "last seen" markers and timetable."""
     await Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}").async_remove()
+    await Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}.timetable").async_remove()

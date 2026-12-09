@@ -174,7 +174,8 @@ async def test_options_poll_interval(
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert config_entry.options == {"update_interval": 60, "timetable_interval": 14}
     assert config_entry.runtime_data.update_interval == timedelta(hours=1)
-    assert config_entry.runtime_data.timetable.update_interval == timedelta(days=14)
+    # Not fetched again on the reload: the next fetch is 14 days after the last one.
+    assert timedelta(days=13) < config_entry.runtime_data.timetable.update_interval <= timedelta(days=14)
     # 14 days between fetches: this week and three more, so a week ahead is always there.
     assert config_entry.runtime_data.timetable.weeks == 4
     assert config_entry.data[CONF_USER_ID] == USER_ID

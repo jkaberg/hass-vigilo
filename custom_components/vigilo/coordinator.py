@@ -36,6 +36,8 @@ EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 # How much to look at per poll to spot new items. Older ones are reachable through the actions.
 POLL_THREADS = 10
 POLL_NEWS = 10
+# After a failed timetable fetch.
+TIMETABLE_RETRY = timedelta(hours=1)
 # Child sections that fail on their own, keeping their last good value.
 SECTIONS = ("meetings", "registrations", "threads", "news")
 COUNTS = ("unread_messages", "unread_news", "unread_absences")
@@ -192,6 +194,9 @@ class VigiloTimetableCoordinator(DataUpdateCoordinator[dict[str, list[dict[str, 
     and enough weeks after it that the calendar still reaches a week ahead just before the
     next fetch. Children come from the main coordinator, so a child added to the account
     shows up at the next timetable fetch.
+
+    The timetable and when it was fetched are saved to disk: a restart loads them and waits
+    out the rest of the interval instead of fetching again.
     """
 
     config_entry: VigiloConfigEntry
@@ -202,8 +207,24 @@ class VigiloTimetableCoordinator(DataUpdateCoordinator[dict[str, list[dict[str, 
             hass, _LOGGER, config_entry=entry, name=f"{DOMAIN} timetable", update_interval=timedelta(days=days)
         )
         self._main = main
+        self._interval = timedelta(days=days)
         self.weeks = 1 + math.ceil(days / 7) + 1
         self._failing: set[str] = set()
+        self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}.timetable")
+        self.fetched: datetime | None = None
+
+    async def async_start(self) -> None:
+        """Load the saved timetable; fetch only if the interval has run out since the last fetch."""
+        saved = await self._store.async_load() or {}
+        fetched = normalize.parse_time(saved.get("fetched"))
+        data = saved.get("data")
+        if fetched is None or not isinstance(data, dict) or dt_util.utcnow() >= fetched + self._interval:
+            await self.async_refresh()
+            return
+        self.fetched = fetched
+        # Wait out the rest of the interval; _async_update_data puts the full one back.
+        self.update_interval = max(fetched + self._interval - dt_util.utcnow(), timedelta(seconds=1))
+        self.async_set_updated_data(data)
 
     async def _async_child(self, child_id: str, units: list[str], weeks: list[date]) -> list[dict[str, Any]]:
         answers = await asyncio.gather(
@@ -252,6 +273,13 @@ class VigiloTimetableCoordinator(DataUpdateCoordinator[dict[str, list[dict[str, 
             if cid in self._failing:
                 _LOGGER.info("Vigilo timetable can be fetched again")
                 self._failing.discard(cid)
-        if children and len(self._failing & children.keys()) == len(children) and not previous:
-            raise UpdateFailed("no timetable could be fetched")
+        if children and len(self._failing & children.keys()) == len(children):
+            # Try again soon, not a full interval later. The fetch time stays as it was.
+            self.update_interval = TIMETABLE_RETRY
+            if not previous:
+                raise UpdateFailed("no timetable could be fetched")
+            return data
+        self.update_interval = self._interval
+        self.fetched = dt_util.utcnow()
+        await self._store.async_save({"fetched": self.fetched.isoformat(), "data": data})
         return data

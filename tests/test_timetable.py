@@ -102,12 +102,12 @@ async def test_fetched_on_its_own_interval(
     for _ in range(4):  # a day of 6-hour polls
         freezer.tick(timedelta(hours=6))
         async_fire_time_changed(hass)
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)
     assert len(_lesson_calls(aioclient_mock)) == 3
 
     freezer.tick(timedelta(days=6, minutes=1))
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    await hass.async_block_till_done(wait_background_tasks=True)
     calls = _lesson_calls(aioclient_mock)[3:]
     assert sorted(c.split("week=")[1] for c in calls) == ["2026-51", "2026-52", "2026-53"]
 
@@ -160,3 +160,71 @@ def test_iso_week_crosses_the_year() -> None:
 
     assert iso_week(date(2027, 1, 1)) == "2026-53"
     assert iso_week(date(2026, 12, 9)) == "2026-50"
+
+
+async def test_restart_does_not_fetch_before_due(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    config_entry: MockConfigEntry,
+    mock_vigilo: Callable,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """A restart two days after a fetch uses the saved timetable and fetches 7 days after the last."""
+    await _setup(hass, freezer, config_entry)
+    assert len(_lesson_calls(aioclient_mock)) == 3
+    assert await hass.config_entries.async_unload(config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    freezer.tick(timedelta(days=2))
+    assert await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert len(_lesson_calls(aioclient_mock)) == 3
+    assert len(await _events(hass, "2026-12-07T00:00:00+01:00", "2026-12-14T00:00:00+01:00")) == 3
+
+    freezer.tick(timedelta(days=4, hours=23))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(_lesson_calls(aioclient_mock)) == 3
+
+    freezer.tick(timedelta(hours=1, minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert len(_lesson_calls(aioclient_mock)) == 6
+
+
+async def test_restart_fetches_when_due(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    config_entry: MockConfigEntry,
+    mock_vigilo: Callable,
+    aioclient_mock: AiohttpClientMocker,
+    hass_storage: dict,
+) -> None:
+    """A saved timetable older than the interval is fetched again at startup."""
+    hass_storage[f"vigilo.{config_entry.entry_id}.timetable"] = {
+        "version": 1,
+        "key": f"vigilo.{config_entry.entry_id}.timetable",
+        "data": {"fetched": "2026-12-01T12:00:00+00:00", "data": {CHILD_A: []}},
+    }
+    await _setup(hass, freezer, config_entry)
+    assert len(_lesson_calls(aioclient_mock)) == 3
+    assert len(await _events(hass, "2026-12-07T00:00:00+01:00", "2026-12-14T00:00:00+01:00")) == 3
+
+
+async def test_failed_fetch_retries_within_the_hour(
+    hass: HomeAssistant,
+    freezer: FrozenDateTimeFactory,
+    config_entry: MockConfigEntry,
+    mock_vigilo: Callable,
+) -> None:
+    """A failed fetch is retried an hour later, not a full interval later."""
+    mock_vigilo(lessons_status=HTTPStatus.BAD_GATEWAY)
+    await _setup(hass, freezer, config_entry)
+    assert hass.states.get(TIMETABLE_A) is None
+
+    mock_vigilo()
+    freezer.tick(timedelta(hours=1, minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get(TIMETABLE_A) is not None
+    assert config_entry.runtime_data.timetable.update_interval == timedelta(days=7)

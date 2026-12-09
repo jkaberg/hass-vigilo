@@ -57,7 +57,7 @@ The login is the awkward part. ID-porten hands the login back to the phone app, 
 
 The code works once and expires within minutes. If it fails, the form gives you a new link.
 
-Vigilo is polled every 6 hours. Change it under **Configure**, anywhere from 15 minutes to 24 hours. The timetable changes rarely, so it has its own interval: every 7 days, from 1 to 28. It is also fetched when Home Assistant starts.
+Vigilo is polled every 6 hours. Change it under **Configure**, anywhere from 15 minutes to 24 hours. The timetable changes rarely, so it has its own interval: every 7 days, from 1 to 28. It's saved, so restarting Home Assistant doesn't fetch it again before the interval is up. A failed fetch is retried after an hour.
 
 ### When the login stops working
 
