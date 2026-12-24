@@ -63,8 +63,10 @@ jobs:
         if: matrix.line == 'ha-floor'
         run: |
           uv venv --python ${{ matrix.python }}
+          # habluetooth: the bluetooth manifest's pin in HA 2026.8.0. Left
+          # unpinned it resolves to a release without recover_adapter.
           uv pip install "pytest-homeassistant-custom-component==${{ matrix.phcc }}" \
-            pytest-cov
+            pytest-cov "habluetooth==6.26.5"
       # .venv directly: `uv run` would sync the floor back to the lock.
       - name: Report the versions under test
         run: |
