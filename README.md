@@ -1,6 +1,7 @@
 ![Vigilo](https://raw.githubusercontent.com/jkaberg/hass-vigilo/main/docs/images/brand/logo.png#gh-light-mode-only)
 ![Vigilo](https://raw.githubusercontent.com/jkaberg/hass-vigilo/main/docs/images/brand/dark_logo.png#gh-dark-mode-only)
 
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-18BCF2.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![Home Assistant 2026.8 or newer](https://img.shields.io/badge/Home%20Assistant-2026.8%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/jkaberg)
 
@@ -25,16 +26,15 @@ Not official. It talks to Vigilo the same way the Android app does, with the app
 
 ## Installation
 
-### Marketplace (Home Assistant 2026.11 and newer)
+### Marketplace
 
-1. Go to **Settings** > **Marketplace** and search for **Vigilo**.
-2. Install **Vigilo** and restart Home Assistant.
+[![Open your Home Assistant instance and open Vigilo in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jkaberg&repository=hass-vigilo&category=integration)
 
-### HACS (older versions)
+1. Select the button above. Or go to **Settings** > **Marketplace** and search for **Vigilo**.
+2. Select **Install**, check the version and select **Install** again.
+3. Restart Home Assistant if it asks you to.
 
-[![Open your Home Assistant instance and open Vigilo in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jkaberg&repository=hass-vigilo&category=integration)
-
-Search for **Vigilo** in HACS, or select the button. Download **Vigilo** and restart Home Assistant.
+The [Marketplace](https://www.home-assistant.io/integrations/marketplace/) is built into Home Assistant 2026.11 and newer. On an older version, update Home Assistant first or install manually.
 
 ### Manual
 
