@@ -1,7 +1,6 @@
 ![Vigilo](https://raw.githubusercontent.com/jkaberg/hass-vigilo/main/docs/images/brand/logo.png#gh-light-mode-only)
 ![Vigilo](https://raw.githubusercontent.com/jkaberg/hass-vigilo/main/docs/images/brand/dark_logo.png#gh-dark-mode-only)
 
-[![HACS: custom](https://img.shields.io/badge/HACS-custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories/)
 [![Home Assistant 2026.8 or newer](https://img.shields.io/badge/Home%20Assistant-2026.8%2B-18BCF2.svg)](https://www.home-assistant.io/)
 [![Buy me a coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/jkaberg)
 
@@ -28,17 +27,14 @@ Not official. It talks to Vigilo the same way the Android app does, with the app
 
 ### Marketplace (Home Assistant 2026.11 and newer)
 
-1. Go to **Settings** > **Marketplace** and select **Add from link**.
-2. Paste `https://github.com/jkaberg/hass-vigilo`, type **Integration**.
-3. Install **Vigilo** and restart Home Assistant.
-
-Add from link needs a GitHub account connected in the Marketplace.
+1. Go to **Settings** > **Marketplace** and search for **Vigilo**.
+2. Install **Vigilo** and restart Home Assistant.
 
 ### HACS (older versions)
 
 [![Open your Home Assistant instance and open Vigilo in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jkaberg&repository=hass-vigilo&category=integration)
 
-Select the button, or add `https://github.com/jkaberg/hass-vigilo` as a custom repository of type **Integration**. Download **Vigilo** and restart Home Assistant.
+Search for **Vigilo** in HACS, or select the button. Download **Vigilo** and restart Home Assistant.
 
 ### Manual
 
