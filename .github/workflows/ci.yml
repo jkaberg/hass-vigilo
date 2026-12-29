@@ -47,6 +47,7 @@ jobs:
           - line: ha-floor
             python: "3.14"
             phcc: "0.13.354"
+            ha: "2026.8.0"
           # the pin in the dev group, and therefore in uv.lock
           - line: ha-latest
             python: "3.14"
@@ -59,12 +60,15 @@ jobs:
       - name: Sync the locked environment
         if: matrix.line == 'ha-latest'
         run: uv sync --locked
+      # HA's own constraints, or the floor gets the newest habluetooth and the
+      # test plugin patches functions that are gone.
       - name: Install the HA floor
         if: matrix.line == 'ha-floor'
         run: |
           uv venv --python ${{ matrix.python }}
           uv pip install "pytest-homeassistant-custom-component==${{ matrix.phcc }}" \
-            pytest-cov
+            pytest-cov \
+            --constraint "https://raw.githubusercontent.com/home-assistant/core/${{ matrix.ha }}/homeassistant/package_constraints.txt"
       # .venv directly: `uv run` would sync the floor back to the lock.
       - name: Report the versions under test
         run: |
